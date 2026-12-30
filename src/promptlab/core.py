@@ -69,7 +69,10 @@ def diff_reports(before, after):
     before_map = {x["id"]: x for x in before.get("results", [])}
     after_map = {x["id"]: x for x in after.get("results", [])}
     changes = []
-    for case_id in sorted(before_map.keys() & after_map.keys()):
+    for case_id in sorted(before_map.keys() | after_map.keys()):
+        if case_id not in before_map or case_id not in after_map:
+            changes.append({"id": case_id, "kind": "added" if case_id in after_map else "removed"})
+            continue
         old = before_map[case_id].get("output", "")
         new = after_map[case_id].get("output", "")
         if old != new:
